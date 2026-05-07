@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seblak Mewek - Multi Order & Animasi</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --primary: #ff4d4d;
+            --secondary: #ff9f43;
+            --success: #25D366;
+            --dark: #2d3436;
+            --light: #fff5f5;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #fff5f5;
+            color: #333;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* --- SEMUA ANIMASI DIPULIHKAN --- */
+        @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-15px); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+        @keyframes kenBurns { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            position: relative; height: 70vh; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; color: white; text-align: center;
+            padding: 20px; overflow: hidden;
+        }
+        .hero::before {
+            content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), 
+                              url('https://www.magfood.com/wp-content/uploads/2024/06/Resep-seblak-kuah-pedas-khas-Bandung-1499329292.jpg');
+            background-size: cover; background-position: center; z-index: -1;
+            animation: kenBurns 20s infinite ease-in-out;
+        }
+        .hero h1 { font-size: 50px; text-shadow: 2px 2px 15px rgba(0,0,0,0.5); animation: fadeIn 1s ease-out; }
+
+        /* --- BUTTONS --- */
+        .btn {
+            display: inline-block; padding: 12px 30px;
+            background: linear-gradient(135deg, var(--success) 0%, #1da851 100%);
+            color: white; text-decoration: none; border-radius: 30px;
+            font-weight: bold; border: none; cursor: pointer;
+            transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
+        }
+        .btn:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(37, 211, 102, 0.5); }
+
+        /* --- KATALOG MENU --- */
+        .menu { padding: 60px 20px; text-align: center; }
+        .card-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 30px; }
+        .card {
+            background: white; width: 300px; border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05); overflow: hidden;
+            padding-bottom: 25px; transition: 0.4s; animation: fadeIn 0.8s ease-out backwards;
+        }
+        .card:hover { transform: translateY(-15px); box-shadow: 0 20px 40px rgba(255, 77, 77, 0.15); }
+        .card img { width: 100%; height: 220px; object-fit: cover; transition: 0.5s; }
+        .card:hover img { transform: scale(1.1); }
+        .price { font-weight: bold; font-size: 22px; color: var(--primary); margin: 15px 0; }
+
+        /* --- INFO LEVEL PEDAS (DIPULIHKAN) --- */
+        .level-section { padding: 80px 20px; background: #fff; }
+        .info-box {
+            background: white; border: 2px solid var(--primary); border-radius: 30px;
+            padding: 40px; max-width: 550px; margin: 0 auto; text-align: center;
+            box-shadow: 0 15px 35px rgba(255, 77, 77, 0.1); animation: float 4s ease-in-out infinite;
+        }
+        .level-grid { display: flex; gap: 15px; justify-content: center; margin-top: 25px; }
+        .level-item { flex: 1; padding: 20px; border-radius: 20px; transition: 0.3s; }
+        .free { background: #e7f9ed; border: 1px solid var(--success); color: #1da851; }
+        .paid { background: #fff0f0; border: 1px solid var(--primary); color: var(--primary); }
+
+        /* --- FORM MULTI-ORDER --- */
+        .order-form-section { padding: 80px 20px; background: var(--light); }
+        .form-container {
+            max-width: 650px; margin: 0 auto; background: white;
+            padding: 40px; border-radius: 30px; box-shadow: 0 20px 50px rgba(0,0,0,0.05);
+        }
+        .menu-selection-item {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 15px; border-bottom: 1px solid #f0f0f0; transition: 0.3s;
+        }
+        .menu-selection-item:hover { background: #fff9f9; }
+        .qty-input { width: 60px; padding: 8px; border-radius: 10px; border: 1px solid #ddd; text-align: center; }
+
+        .form-group { margin-bottom: 25px; }
+        .form-group label { display: block; font-weight: bold; margin-bottom: 10px; color: var(--primary); }
+        .form-group input[type="text"], .form-group textarea, .form-group select {
+            width: 100%; padding: 15px; border: 2px solid #eee; border-radius: 15px; box-sizing: border-box;
+        }
+
+        /* --- MODAL RATING --- */
+        #ratingModal {
+            display: none; position: fixed; z-index: 9999; left: 0; top: 0;
+            width: 100%; height: 100%; background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(10px); align-items: center; justify-content: center;
+        }
+        .modal-content {
+            background: white; padding: 40px; border-radius: 30px; width: 90%; max-width: 400px; text-align: center;
+        }
+        .stars { font-size: 45px; cursor: pointer; color: #ddd; margin: 20px 0; }
+        .stars span.active { color: #f1c40f; transform: scale(1.2); display: inline-block; }
+
+        footer { background: var(--dark); color: white; text-align: center; padding: 60px 20px; }
+    </style>
+</head>
+<body>
+
+<section class="hero">
+    <h1>Seblak Mewek 🌶️</h1>
+    <p style="font-size: 22px; opacity: 0.9;">Pedasnya bikin nangis, kenikmatannya bikin nagih!</p>
+    <a class="btn" href="#formPemesanan" style="animation: pulse 2s infinite;">Pesan Banyak Sekarang 🔥</a>
+</section>
+
+<section class="menu">
+    <h2>Menu Terlaris 🔥</h2>
+    <div class="card-container">
+        <div class="card" style="animation-delay: 0.1s;">
+            <img src="Sebalk ceker.jfif" alt="Seblak Ceker">
+            <h3>Seblak Ceker</h3>
+            <div id="ratingShow1">⭐ 0.0 (0 ulasan)</div>
+            <p class="price">Rp 10.000</p>
+            <p>Terjual: <span id="sold1">0</span></p>
+            <button class="btn" onclick="pilihMenuKatalog(1)">Tambah ke Pesanan</button>
+        </div>
+        <div class="card" style="animation-delay: 0.3s;">
+            <img src="download.jfif" alt="Seblak Telur Puyuh">
+            <h3>Seblak Telur Puyuh</h3>
+            <div id="ratingShow2">⭐ 0.0 (0 ulasan)</div>
+            <p class="price">Rp 15.000</p>
+            <p>Terjual: <span id="sold2">0</span></p>
+            <button class="btn" onclick="pilihMenuKatalog(2)">Tambah ke Pesanan</button>
+        </div>
+        <div class="card" style="animation-delay: 0.5s;">
+            <img src="Seblak seafood.jfif" alt="Seblak Seafood">
+            <h3>Seblak Seafood</h3>
+            <div id="ratingShow3">⭐ 0.0 (0 ulasan)</div>
+            <p class="price">Rp 20.000</p>
+            <p>Terjual: <span id="sold3">0</span></p>
+            <button class="btn" onclick="pilihMenuKatalog(3)">Tambah ke Pesanan</button>
+        </div>
+    </div>
+</section>
+
+<section class="level-section">
+    <div class="info-box">
+        <div style="font-size: 50px; margin-bottom: 10px;">🌶️🥵🌶️</div>
+        <h2>Pilih Level Pedasmu!</h2>
+        <p>Berani coba level tertinggi?</p>
+        <div class="level-grid">
+            <div class="level-item free">
+                <b>Level 1 - 2</b><br><span>GRATIS</span>
+            </div>
+            <div class="level-item paid">
+                <b>Level 3 - 5+</b><br><span>+ Rp 2.000</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="order-form-section" id="formPemesanan">
+    <div class="form-container">
+        <h2 style="text-align: center; color: var(--primary); margin-bottom: 30px;">Form Pesanan 📝</h2>
+        
+        <div class="form-group">
+            <label>Nama Lengkap:</label>
+            <input type="text" id="nama" placeholder="Contoh: Budi Santoso">
+        </div>
+
+        <div class="form-group">
+            <label>Daftar Menu (Bisa pilih lebih dari satu):</label>
+            <div class="menu-selection-item">
+                <label><input type="checkbox" class="menu-check" value="Seblak Ceker" data-id="1"> Seblak Ceker</label>
+                <input type="number" id="qty1" class="qty-input" value="1" min="1">
+            </div>
+            <div class="menu-selection-item">
+                <label><input type="checkbox" class="menu-check" value="Seblak Telur Puyuh" data-id="2"> Seblak Telur Puyuh</label>
+                <input type="number" id="qty2" class="qty-input" value="1" min="1">
+            </div>
+            <div class="menu-selection-item">
+                <label><input type="checkbox" class="menu-check" value="Seblak Seafood" data-id="3"> Seblak Seafood</label>
+                <input type="number" id="qty3" class="qty-input" value="1" min="1">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Level Pedas (Ketentuan Berlaku):</label>
+            <select id="pilihLevel">
+                <option value="Level 1">Level 1 (Original) - Gratis</option>
+                <option value="Level 2">Level 2 (Sedang) - Gratis</option>
+                <option value="Level 3">Level 3 (Pedas) - +Rp 2.000</option>
+                <option value="Level 4">Level 4 (Sangat Pedas) - +Rp 2.000</option>
+                <option value="Level 5">Level 5 (Mewek!) - +Rp 2.000</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Alamat Pengiriman:</label>
+            <textarea id="alamat" rows="3" placeholder="Tulis alamat lengkap..."></textarea>
+        </div>
+
+        <button class="btn" style="width: 100%; font-size: 18px;" onclick="kirimWA()">
+            Kirim via WhatsApp 🚀
+        </button>
+    </div>
+</section>
+
+<section style="padding: 60px 20px; background: white; text-align: center;">
+    <h2>Statistik Penjualan 📊</h2>
+    <div style="max-width: 600px; margin: auto; padding: 20px; background: #fafafa; border-radius: 20px;">
+        <canvas id="salesChart"></canvas>
+    </div>
+</section>
+
+<div id="ratingModal">
+    <div class="modal-content">
+        <h3>Gimana rasanya? 😍</h3>
+        <p>Beri rating untuk menu yang kamu pesan:</p>
+        <div class="stars" id="starContainer">
+            <span onclick="setRating(1)">★</span><span onclick="setRating(2)">★</span><span onclick="setRating(3)">★</span><span onclick="setRating(4)">★</span><span onclick="setRating(5)">★</span>
+        </div>
+        <button class="btn" style="background:var(--primary); width: 100%;" onclick="submitRating()">Kirim Penilaian</button>
+    </div>
+</div>
+
+<footer>
+    <p><b>📍 Lokasi:</b> Dusun Kalisatan, Bangsalsari, Jember</p>
+    <p><b>📱 WhatsApp:</b> +62 831-8824-9312</p>
+    <img src="https://hitwebcounter.com/counter/counter.php?page=9453265&style=0005&nbdigits=5&type=page&initCount=0"/>
+    <p style="margin-top: 20px; font-size: 12px; opacity: 0.6;">&copy; 2026 Seblak Mewek Original.</p>
+</footer>
+
+<script>
+let myChart;
+let selectedRating = 0;
+let lastMenuId = 1;
+
+window.onload = function() {
+    for (let i = 1; i <= 3; i++) {
+        let s = localStorage.getItem("sold" + i);
+        if (s) document.getElementById("sold" + i).innerText = s;
+        updateRatingUI(i);
+    }
+    renderChart();
+}
+
+function updateRatingUI(menuId) {
+    let data = JSON.parse(localStorage.getItem("ratingData" + menuId)) || { total: 0, count: 0 };
+    let avg = data.count > 0 ? (data.total / data.count).toFixed(1) : "0.0";
+    document.getElementById("ratingShow" + menuId).innerText = `⭐ ${avg} (${data.count} ulasan)`;
+}
+
+function renderChart() {
+    const ctx = document.getElementById('salesChart').getContext('2d');
+    const dataJual = [
+        parseInt(localStorage.getItem("sold1")) || 0,
+        parseInt(localStorage.getItem("sold2")) || 0,
+        parseInt(localStorage.getItem("sold3")) || 0
+    ];
+    if (myChart) myChart.destroy();
+    myChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Ceker', 'Puyuh', 'Seafood'],
+            datasets: [{ label: 'Terjual', data: dataJual, backgroundColor: ['#ff4d4d', '#ff9f43', '#ee5253'] }]
+        },
+        options: { responsive: true, scales: { y: { beginAtZero: true } } }
+    });
+}
+
+function pilihMenuKatalog(id) {
+    const checkbox = document.querySelector(`.menu-check[data-id="${id}"]`);
+    checkbox.checked = true;
+    document.getElementById('formPemesanan').scrollIntoView();
+}
+
+function kirimWA() {
+    const nama = document.getElementById('nama').value;
+    const alamat = document.getElementById('alamat').value;
+    const level = document.getElementById('pilihLevel').value;
+    const checkboxes = document.querySelectorAll('.menu-check:checked');
+
+    if (nama === "" || alamat === "" || checkboxes.length === 0) {
+        return alert("Mohon isi Nama, Alamat, dan pilih minimal 1 Menu!");
+    }
+
+    let teksPesanan = "";
+    checkboxes.forEach(cb => {
+        let id = cb.getAttribute('data-id');
+        let qty = document.getElementById('qty' + id).value;
+        teksPesanan += `• ${cb.value} (${qty} porsi)%0A`;
+        
+        // Update Stats
+        let current = parseInt(localStorage.getItem("sold" + id)) || 0;
+        localStorage.setItem("sold" + id, current + parseInt(qty));
+        lastMenuId = id; 
+    });
+
+    const nomorWA = "6283188249312";
+    const pesan = `Halo Seblak Mewek! 🔥%0A%0A*Detail Pesanan:*%0A${teksPesanan}%0A*Level:* ${level}%0A*Nama:* ${nama}%0A*Alamat:* ${alamat}`;
+
+    window.open(`https://wa.me/${nomorWA}?text=${pesan}`, "_blank");
+
+    setTimeout(() => {
+        document.getElementById("ratingModal").style.display = "flex";
+    }, 1500);
+}
+
+function setRating(n) {
+    selectedRating = n;
+    let stars = document.querySelectorAll('.stars span');
+    stars.forEach((s, i) => s.classList.toggle('active', i < n));
+}
+
+function submitRating() {
+    if(selectedRating === 0) return alert("Pilih bintang dulu!");
+    let data = JSON.parse(localStorage.getItem("ratingData" + lastMenuId)) || { total: 0, count: 0 };
+    data.total += selectedRating;
+    data.count += 1;
+    localStorage.setItem("ratingData" + lastMenuId, JSON.stringify(data));
+    updateRatingUI(lastMenuId);
+    document.getElementById("ratingModal").style.display = "none";
+    renderChart();
+    alert("Terima kasih! Rating kamu sangat berarti.");
+}
+</script>
+
+</body>
+</html>
